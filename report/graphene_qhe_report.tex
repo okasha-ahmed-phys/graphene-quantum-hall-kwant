@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage{report}
+
+\begin{document}
+\reporttitle{Numerical Simulation of the Integer Quantum Hall Effect in Monolayer Graphene}
+{}
+{Okasha Ahmed}
+{Supervisor: Dr.\ Ali Paracha, School of Natural Sciences, NUST}
+{2026}
+
+\begin{abstract}
+\noindent The integer quantum Hall effect (IQHE) in graphene was a landmark result for two-dimensional Dirac
+materials. We simulate the magnetotransport of a six-terminal monolayer-graphene Hall bar in Python, using
+the Kwant quantum-transport package. A nearest-neighbour tight-binding model with a Peierls phase and
+Anderson disorder is combined with the Landauer--B\"uttiker formalism. Averaged over 40 disorder
+realisations, the simulation reproduces the half-integer Hall plateaus $\sigma_{xy} = \pm2,\pm6$ (in units of
+$e^2/h$) characteristic of Dirac fermions, and the peaks in the longitudinal conductivity $\sigma_{xx}$ between
+them.
+\end{abstract}
+
+\section{Introduction and Physical Framework}
+In a conventional two-dimensional electron gas, such as a semiconductor heterostructure, carriers have a
+parabolic dispersion. In monolayer graphene they behave instead as massless Dirac fermions: near the corners
+$K$ and $K'$ of the Brillouin zone the dispersion is linear. In a strong perpendicular magnetic field $B$ this
+gives a non-equidistant Landau-level spectrum,
+\begin{equation}
+  E_N = \operatorname{sgn}(N)\, v_F \sqrt{2e\hbar B\,|N|}, \qquad N\in\mathbb{Z},
+\end{equation}
+where $v_F\approx10^6\,\mathrm{m/s}$ is the Fermi velocity. The field-independent zero-energy level ($N=0$) is
+shared equally between the conduction and valence bands. This leads to a half-integer quantisation of the
+Hall conductivity,
+\begin{equation}
+  \sigma_{xy} = \pm 4\left(n + \tfrac{1}{2}\right)\frac{e^2}{h}, \qquad n = 0,1,2,\ldots,
+  \label{eq:sxy}
+\end{equation}
+where the factor 4 counts the spin and valley degeneracies. The plateaus therefore sit at
+$\sigma_{xy} = \pm2, \pm6, \pm10,\ldots$ in units of $e^2/h$. The conductance quantum is set by the von Klitzing
+constant $R_K = h/e^2 \approx 25\,812.8\ \Omega$.
+
+\section{Lattice Model and Magnetic Gauge}
+The continuum problem is discretised on a honeycomb lattice with one $p_z$ orbital per carbon atom. The
+Hamiltonian contains nearest-neighbour hopping and random on-site (Anderson) disorder:
+\begin{equation}
+  H = -t \sum_{\langle i,j\rangle} \left( e^{i\theta_{ij}}\, c_i^\dagger c_j + \text{h.c.} \right)
+      + \sum_i V_i\, c_i^\dagger c_i ,
+\end{equation}
+where $t\approx2.8$~eV is the hopping amplitude (we work in units of $t$) and $V_i$ is drawn uniformly from
+$[-W_{\mathrm{dis}}/2,\, W_{\mathrm{dis}}/2]$. Disorder localises the bulk states between Landau levels, which is what makes the Hall
+plateaus flat. The magnetic field enters through the Peierls substitution. In the Landau gauge
+$\mathbf{A} = -By\,\hat{\mathbf{x}}$ an electron hopping from site $j$ to site $i$ acquires the phase
+\begin{equation}
+  \theta_{ij} = -\frac{eB}{\hbar}\,\frac{y_i + y_j}{2}\,\left(x_i - x_j\right).
+\end{equation}
+
+\section{Quantum Transport Formalism}
+The central scattering region is a Hall bar of length $L=40$ and width $W=24$ (in units of the carbon--carbon
+distance), attached to six semi-infinite metallic leads: a source, a drain and four transverse voltage
+probes. In the Landauer--B\"uttiker formalism the current leaving terminal $p$ is
+\begin{equation}
+  I_p = \frac{2e^2}{h} \sum_{q\neq p} \left( T_{qp} V_p - T_{pq} V_q \right),
+\end{equation}
+where $T_{pq}$ is the transmission probability from terminal $q$ to terminal $p$, obtained by Kwant from the
+scattering matrix. We impose the experimental conditions: a fixed current $I$ flows from source to drain, and
+no net current flows into the voltage probes. Solving the resulting linear system gives the probe potentials
+$V_p$, from which we obtain the longitudinal and Hall resistances $R_{xx}$ and $R_{xy}$. Inverting the
+resistivity tensor gives the conductivities:
+\begin{equation}
+  \sigma_{xx} = \frac{R_{xx}}{R_{xx}^2 + R_{xy}^2}, \qquad
+  \sigma_{xy} = \frac{-R_{xy}}{R_{xx}^2 + R_{xy}^2} .
+\end{equation}
+
+\section{Numerical Results and Discussion}
+We used a magnetic flux of $\phi = 0.015$ flux quanta per unit area, disorder strength $W_{\mathrm{dis}}=0.2\,t$, and swept
+the Fermi energy over $E_F\in[-0.7t,\,0.7t]$ in 71 steps. Each point is averaged over 40 disorder
+realisations. The results are shown in Fig.~\ref{fig:qhe}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/conductivity.png}
+  \caption{Hall conductivity $\sigma_{xy}$ (blue) and longitudinal conductivity $\sigma_{xx}$ (red) of the
+  disordered graphene Hall bar as a function of Fermi energy, in units of $e^2/h$. Dotted lines mark the
+  expected plateaus at $\pm2$ and $\pm6$.}
+  \label{fig:qhe}
+\end{figure}
+
+The simulation shows the main signatures of the Dirac IQHE:
+\begin{itemize}
+  \item \textbf{Dirac-point step.} At the charge-neutrality point ($E_F=0$) $\sigma_{xy}$ jumps directly from
+        $-2\,e^2/h$ to $+2\,e^2/h$. There is no $\sigma_{xy}=0$ plateau, unlike in a conventional 2DEG.
+  \item \textbf{Higher plateaus.} At $E_F\approx0.6\,t$ the electron side reaches the next plateau,
+        $+6\,e^2/h$, as predicted by Eq.~\eqref{eq:sxy}. On the hole side the $-6$ plateau only begins at the
+        edge of the energy window, and the curve is noisier there.
+  \item \textbf{Dissipation peaks.} $\sigma_{xx}$ is close to zero on the plateaus, where current is carried
+        without dissipation by chiral edge channels. It peaks only at the transitions between plateaus,
+        where extended bulk states cross the sample.
+\end{itemize}
+
+Kwant computes the scattering matrix by solving large sparse linear systems with the MUMPS solver. The
+transport results are therefore exact within the tight-binding model, apart from the statistical spread
+from the finite number of disorder realisations. Unlike in experiments, there is no thermal broadening or
+contact resistance.
+
+\section*{Code Availability}
+The full Python code (lattice construction, gauge, six-terminal Hall bar and conductivity calculation) is in
+\texttt{graphene\_qhe.ipynb} in this repository and runs on Google Colab. The disorder strength, magnetic flux
+and system size can be changed at the top of the simulation cell.
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]}]
+  \item K.\ S.\ Novoselov \emph{et al.}, ``Two-dimensional gas of massless Dirac fermions in graphene,''
+        \emph{Nature} \textbf{438}, 197 (2005).
+  \item Y.\ Zhang, Y.-W.\ Tan, H.\ L.\ Stormer and P.\ Kim, ``Experimental observation of the quantum Hall
+        effect and Berry's phase in graphene,'' \emph{Nature} \textbf{438}, 201 (2005).
+  \item M.\ B\"uttiker, ``Four-terminal phase-coherent conductance,'' \emph{Phys.\ Rev.\ Lett.}
+        \textbf{57}, 1761 (1986).
+  \item C.\ W.\ Groth, M.\ Wimmer, A.\ R.\ Akhmerov and X.\ Waintal, ``Kwant: a software package for quantum
+        transport,'' \emph{New J.\ Phys.} \textbf{16}, 063065 (2014).
+\end{enumerate}
+\end{document}

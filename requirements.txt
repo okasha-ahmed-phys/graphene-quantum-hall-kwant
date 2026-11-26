@@ -1,0 +1,5 @@
+# Kwant is easiest to install with conda:  conda install -c conda-forge kwant
+kwant
+numpy
+scipy
+matplotlib
